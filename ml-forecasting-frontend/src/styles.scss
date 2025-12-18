@@ -1,0 +1,122 @@
+// Custom Material Theme - Blue Colors
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+// Define custom blue palette (matching your design)
+$custom-blue-palette: (
+  50: #e0f7fa,
+  100: #b3ebf2,
+  200: #80deea,
+  300: #4dd0e1,
+  400: #26c6da,
+  500: #00bcd4,  // Primary blue
+  600: #00acc1,
+  700: #0097a7,
+  800: #00838f,
+  900: #006064,
+  contrast: (
+    50: rgba(black, 0.87),
+    100: rgba(black, 0.87),
+    200: rgba(black, 0.87),
+    300: rgba(black, 0.87),
+    400: rgba(black, 0.87),
+    500: white,
+    600: white,
+    700: white,
+    800: white,
+    900: white,
+  )
+);
+
+$custom-green-palette: (
+  50: #e8f5e9,
+  100: #c8e6c9,
+  200: #a5d6a7,
+  300: #81c784,
+  400: #66bb6a,
+  500: #4caf50,  // Green accent
+  600: #43a047,
+  700: #388e3c,
+  800: #2e7d32,
+  900: #1b5e20,
+  contrast: (
+    50: rgba(black, 0.87),
+    100: rgba(black, 0.87),
+    200: rgba(black, 0.87),
+    300: rgba(black, 0.87),
+    400: rgba(black, 0.87),
+    500: white,
+    600: white,
+    700: white,
+    800: white,
+    900: white,
+  )
+);
+
+// Create theme
+$my-primary: mat.define-palette($custom-blue-palette, 500);
+$my-accent: mat.define-palette($custom-green-palette, 500);
+$my-warn: mat.define-palette(mat.$red-palette);
+
+$my-theme: mat.define-light-theme((
+  color: (
+    primary: $my-primary,
+    accent: $my-accent,
+    warn: $my-warn,
+  ),
+  typography: mat.define-typography-config(),
+  density: 0,
+));
+
+@include mat.all-component-themes($my-theme);
+
+// Global styles
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background-color: #f5f5f5;
+}
+
+// Custom classes for your design
+.primary-color {
+  color: #00bcd4 !important;
+}
+
+.accent-color {
+  color: #4caf50 !important;
+}
+
+.bg-primary {
+  background-color: #00bcd4 !important;
+}
+
+.bg-accent {
+  background-color: #4caf50 !important;
+}
+
+.card-container {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  padding: 24px;
+  margin: 16px 0;
+}
+
+.page-header {
+  background: linear-gradient(135deg, #00bcd4 0%, #0097a7 100%);
+  color: white;
+  padding: 24px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+}
+
+.success-button {
+  background-color: #4caf50 !important;
+  color: white !important;
+}
+
+.primary-button {
+  background-color: #00bcd4 !important;
+  color: white !important;
+}

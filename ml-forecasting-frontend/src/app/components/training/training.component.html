@@ -1,0 +1,293 @@
+<div class="training-container">
+  <div class="page-header">
+    <h1><mat-icon>settings</mat-icon> Training Configuration</h1>
+    <p>Configure your forecasting model parameters</p>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Loading dataset...</p>
+  </div>
+
+  <!-- Training Form -->
+  <div *ngIf="!loading && dataset">
+    
+    <!-- Dataset Info -->
+    <mat-card class="card-container dataset-info">
+      <mat-card-header>
+        <mat-card-title>Dataset Information</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="info-grid">
+          <div class="info-item">
+            <mat-icon>description</mat-icon>
+            <div>
+              <label>Filename</label>
+              <span>{{ dataset.originalFilename }}</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <mat-icon>table_rows</mat-icon>
+            <div>
+              <label>Rows</label>
+              <span>{{ dataset.rowCount }}</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <mat-icon>show_chart</mat-icon>
+            <div>
+              <label>Target Column</label>
+              <span>{{ dataset.targetColumn }}</span>
+            </div>
+          </div>
+          <div class="info-item">
+            <mat-icon>event</mat-icon>
+            <div>
+              <label>Date Range</label>
+              <span>{{ dataset.dateRangeStart | date:'MMM yyyy' }} - {{ dataset.dateRangeEnd | date:'MMM yyyy' }}</span>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- 1. Model Selection -->
+    <mat-card class="card-container">
+      <mat-card-header>
+        <mat-card-title>1. Select Model</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <mat-form-field class="full-width">
+          <mat-label>ML Model</mat-label>
+          <mat-select [(ngModel)]="selectedModel" required>
+            <mat-option *ngFor="let model of models" [value]="model.value">
+              <div class="model-option">
+                <strong>{{ model.name }}</strong>
+                <span class="model-desc">{{ model.description }}</span>
+              </div>
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <div *ngIf="getSelectedModel()" class="model-details">
+          <div class="detail-item">
+            <mat-icon>speed</mat-icon>
+            <span><strong>Speed:</strong> {{ getSelectedModel()?.speed }}</span>
+          </div>
+          <div class="detail-item">
+            <mat-icon>analytics</mat-icon>
+            <span><strong>Accuracy:</strong> {{ getSelectedModel()?.accuracy }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- 2. Forecast Configuration -->
+    <mat-card class="card-container">
+      <mat-card-header>
+        <mat-card-title>2. Forecast Configuration</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="config-row">
+          <mat-form-field>
+            <mat-label>Forecast Horizon</mat-label>
+            <input matInput type="number" [(ngModel)]="forecastHorizon" min="1" max="24" required>
+            <mat-hint>Number of periods to forecast (1-24)</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Validation Steps</mat-label>
+            <input matInput type="number" [(ngModel)]="validationSteps" min="1" max="20" required>
+            <mat-hint>Historical periods for validation (1-20)</mat-hint>
+          </mat-form-field>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- 3. Optimization Settings -->
+    <mat-card class="card-container">
+      <mat-card-header>
+        <mat-card-title>3. Optimization Settings</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="optimization-toggle">
+          <mat-slide-toggle 
+            [(ngModel)]="optimizeHyperparameters"
+            color="primary">
+            Enable Hyperparameter Optimization
+          </mat-slide-toggle>
+          <mat-icon 
+            matTooltip="Automatically find the best parameters for your model. Fast mode tests random combinations, Complete mode tests all combinations for best results."
+            class="info-icon">
+            info
+          </mat-icon>
+        </div>
+
+        <div *ngIf="optimizeHyperparameters" class="optimization-config">
+          <!-- Mode Selection -->
+          <mat-radio-group [(ngModel)]="optimizationMode" class="optimization-mode-group">
+            <mat-radio-button value="fast" color="primary">
+              <div class="mode-option">
+                <div class="mode-title">
+                  <mat-icon>bolt</mat-icon>
+                  Fast Optimization
+                </div>
+                <div class="mode-description">
+                  Random sampling - Tests {{ nTrials }} random combinations (~5-10 minutes)
+                </div>
+              </div>
+            </mat-radio-button>
+
+            <mat-radio-button value="complete" color="primary">
+              <div class="mode-option">
+                <div class="mode-title">
+                  <mat-icon>verified</mat-icon>
+                  Complete Optimization (Recommended)
+                </div>
+                <div class="mode-description">
+                  Exhaustive search - Tests ALL combinations for best results (~30-90 minutes)
+                </div>
+              </div>
+            </mat-radio-button>
+          </mat-radio-group>
+
+          <!-- Number of Trials (only for Fast mode) -->
+          <mat-form-field *ngIf="optimizationMode === 'fast'" class="full-width" style="margin-top: 16px;">
+            <mat-label>Number of Trials</mat-label>
+            <input 
+              matInput 
+              type="number" 
+              [(ngModel)]="nTrials" 
+              min="10" 
+              max="600"
+              required>
+            <mat-hint>More trials = better results but slower (10-600)</mat-hint>
+          </mat-form-field>
+
+          <!-- Time Estimate -->
+          <div class="time-estimate">
+            <mat-icon>schedule</mat-icon>
+            <span>Estimated training time: <strong>{{ getEstimatedTime() }}</strong></span>
+          </div>
+        </div>
+
+        <!-- Time estimate when optimization is OFF -->
+        <div *ngIf="!optimizeHyperparameters" class="time-estimate">
+          <mat-icon>schedule</mat-icon>
+          <span>Estimated training time: <strong>{{ getEstimatedTime() }}</strong></span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- 4. Advanced Parameters -->
+    <mat-card class="card-container">
+      <mat-card-header>
+        <mat-card-title>4. Advanced Parameters (Optional)</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="config-row">
+          <mat-form-field>
+            <mat-label>Epochs</mat-label>
+            <input matInput type="number" [(ngModel)]="epochs" min="10" max="600" required>
+            <mat-hint>Training iterations (10-600)</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Batch Size</mat-label>
+            <mat-select [(ngModel)]="batchSize" required>
+              <mat-option [value]="16">16</mat-option>
+              <mat-option [value]="32">32</mat-option>
+              <mat-option [value]="64">64</mat-option>
+              <mat-option [value]="128">128</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Learning Rate</mat-label>
+            <mat-select [(ngModel)]="learningRate" required>
+              <mat-option [value]="0.0001">0.0001</mat-option>
+              <mat-option [value]="0.001">0.001</mat-option>
+              <mat-option [value]="0.01">0.01</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button mat-stroked-button (click)="goBack()" [disabled]="submitting">
+        <mat-icon>arrow_back</mat-icon>
+        Back
+      </button>
+
+      <button 
+        mat-raised-button 
+        color="accent" 
+        (click)="onSubmit()" 
+        [disabled]="submitting">
+        <mat-spinner *ngIf="submitting" diameter="20" style="display: inline-block; margin-right: 8px;"></mat-spinner>
+        <mat-icon *ngIf="!submitting">play_arrow</mat-icon>
+        {{ submitting ? 'Starting...' : 'Start Training' }}
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- CSS ADDITIONS - Add these to training.component.css -->
+<!--
+.optimization-mode-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.optimization-mode-group mat-radio-button {
+  padding: 16px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.optimization-mode-group mat-radio-button:hover {
+  border-color: #00bcd4;
+  background: #f0f9fa;
+}
+
+.optimization-mode-group mat-radio-button.mat-mdc-radio-checked {
+  border-color: #00bcd4;
+  background: #e3f2fd;
+}
+
+.mode-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-left: 8px;
+}
+
+.mode-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.mode-title mat-icon {
+  color: #00bcd4;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.mode-description {
+  font-size: 13px;
+  color: #666;
+  margin-left: 28px;
+}
+-->

@@ -1,0 +1,13 @@
+{
+  "datasetId": 1,
+  "modelType": "lstm",
+  "targetColumn": "Quantité_vendue",
+  "dateColumn": "Date",
+  "forecastHorizon": 12,
+  "valSteps": 8,
+  "optimizeHyperparameters": true,
+  "nTrials": 50,
+  "nEpochs": 40,
+  "batchSize": 32,
+  "learningRate": 0.001
+}

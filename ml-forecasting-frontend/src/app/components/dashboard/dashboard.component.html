@@ -1,0 +1,191 @@
+<div class="dashboard-container">
+  <div class="page-header">
+    <h1><mat-icon>dashboard</mat-icon> Dashboard</h1>
+    <p>Overview of your forecasting projects</p>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Loading dashboard...</p>
+  </div>
+
+  <!-- Dashboard Content -->
+  <div *ngIf="!loading">
+    
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-content">
+            <mat-icon class="stat-icon completed">check_circle</mat-icon>
+            <div>
+              <div class="stat-value">{{ getCompletedJobs() }}</div>
+              <div class="stat-label">Completed Jobs</div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-content">
+            <mat-icon class="stat-icon running">sync</mat-icon>
+            <div>
+              <div class="stat-value">{{ getRunningJobs() }}</div>
+              <div class="stat-label">Running Jobs</div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-content">
+            <mat-icon class="stat-icon datasets">folder</mat-icon>
+            <div>
+              <div class="stat-value">{{ datasets.length }}</div>
+              <div class="stat-label">Datasets</div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-content">
+            <mat-icon class="stat-icon accuracy">percent</mat-icon>
+            <div>
+              <div class="stat-value">{{ getAverageMAPE() | number:'1.1-1' }}%</div>
+              <div class="stat-label">Avg. MAPE</div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Quick Actions -->
+    <mat-card class="card-container quick-actions">
+      <mat-card-header>
+        <mat-card-title>Quick Actions</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="actions-grid">
+          <button mat-raised-button color="accent" (click)="startNewForecast()">
+            <mat-icon>add</mat-icon>
+            New Forecast
+          </button>
+          <button mat-stroked-button (click)="loadData()">
+            <mat-icon>refresh</mat-icon>
+            Refresh Data
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Recent Jobs Table -->
+    <mat-card class="card-container jobs-table">
+      <mat-card-header>
+        <mat-card-title>Recent Jobs</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div *ngIf="jobs.length === 0" class="empty-state">
+          <mat-icon>work_outline</mat-icon>
+          <p>No jobs yet. Start your first forecast!</p>
+          <button mat-raised-button color="accent" (click)="startNewForecast()">
+            <mat-icon>add</mat-icon>
+            Create First Job
+          </button>
+        </div>
+
+        <div *ngIf="jobs.length > 0" class="table-container">
+          <table mat-table [dataSource]="jobs" class="jobs-table-element">
+            
+            <!-- ID Column -->
+            <ng-container matColumnDef="id">
+              <th mat-header-cell *matHeaderCellDef>Job ID</th>
+              <td mat-cell *matCellDef="let job">#{{ job.jobId }}</td>
+            </ng-container>
+
+            <!-- ============================================ -->
+            <!-- ADD THIS NEW COLUMN: FILENAME               -->
+            <!-- ============================================ -->
+            <ng-container matColumnDef="filename">
+              <th mat-header-cell *matHeaderCellDef>Filename</th>
+              <td mat-cell *matCellDef="let job">
+                <span class="filename-cell" [title]="job.datasetFilename || 'N/A'">
+                  {{ job.datasetFilename || 'N/A' }}
+                </span>
+              </td>
+            </ng-container>
+            <!-- ============================================ -->
+
+            <!-- Model Column -->
+            <ng-container matColumnDef="model">
+              <th mat-header-cell *matHeaderCellDef>Model</th>
+              <td mat-cell *matCellDef="let job">
+                <span class="model-badge">{{ job.modelType ? job.modelType.toUpperCase() : 'N/A' }}</span>
+              </td>
+            </ng-container>
+
+            <!-- Status Column -->
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let job">
+                <mat-chip [class]="getStatusClass(job.status)">
+                  {{ job.status }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <!-- Created Column -->
+            <ng-container matColumnDef="created">
+              <th mat-header-cell *matHeaderCellDef>Created</th>
+              <td mat-cell *matCellDef="let job">
+                {{ job.createdAt | date:'MMM d, h:mm a' }}
+              </td>
+            </ng-container>
+
+            <!-- Progress Column -->
+            <ng-container matColumnDef="progress">
+              <th mat-header-cell *matHeaderCellDef>Progress</th>
+              <td mat-cell *matCellDef="let job">
+                <div class="progress-cell">
+                  <span>{{ job.progress || 0 }}%</span>
+                  <div class="mini-progress">
+                    <div class="mini-progress-bar" [style.width.%]="job.progress || 0"></div>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- MAPE Column -->
+            <ng-container matColumnDef="mape">
+              <th mat-header-cell *matHeaderCellDef>MAPE</th>
+              <td mat-cell *matCellDef="let job">
+                <span *ngIf="job.result?.mape" class="mape-value">
+                  {{ job.result.mape | number:'1.2-2' }}%
+                </span>
+                <span *ngIf="!job.result?.mape" class="mape-placeholder">-</span>
+              </td>
+            </ng-container>
+
+            <!-- Actions Column -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Actions</th>
+              <td mat-cell *matCellDef="let job">
+                <button mat-icon-button (click)="viewJob(job)" matTooltip="View Details">
+                  <mat-icon>{{ job.status === 'COMPLETED' ? 'visibility' : 'monitor_heart' }}</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="job-row"></tr>
+          </table>
+        </div>
+      </mat-card-content>
+    </mat-card>
+    
+  </div>
+</div>

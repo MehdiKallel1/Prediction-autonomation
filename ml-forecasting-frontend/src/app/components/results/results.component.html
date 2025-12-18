@@ -1,0 +1,182 @@
+<div class="results-container">
+  <div class="page-header">
+    <h1><mat-icon>assessment</mat-icon> Forecast Results</h1>
+    <p>Detailed analysis and predictions</p>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Loading results...</p>
+  </div>
+
+  <!-- Results Content -->
+  <div *ngIf="!loading && job">
+    
+    <!-- Summary Card -->
+    <mat-card class="card-container summary-card">
+      <mat-card-header>
+        <mat-card-title>Model Performance Summary</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <mat-icon>smart_toy</mat-icon>
+            <div>
+              <label>Model</label>
+              <span>{{ job.modelType?.toUpperCase() }}</span>
+            </div>
+          </div>
+
+          <div class="summary-item" *ngIf="job.result">
+            <mat-icon>analytics</mat-icon>
+            <div>
+              <label>RMSE</label>
+              <span>{{ job.result.rmse | number:'1.2-2' }}</span>
+            </div>
+          </div>
+
+          <div class="summary-item" *ngIf="job.result">
+            <mat-icon>percent</mat-icon>
+            <div>
+              <label>MAPE</label>
+              <span>{{ job.result.mape | number:'1.2-2' }}%</span>
+            </div>
+          </div>
+
+          <div class="summary-item" *ngIf="job.executionTimeSeconds">
+            <mat-icon>timer</mat-icon>
+            <div>
+              <label>Training Time</label>
+              <span>{{ job.executionTimeSeconds }}s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="accuracy-badge" 
+             *ngIf="job.result"
+             [class.excellent]="job.result.mape < 3"
+             [class.good]="job.result.mape >= 3 && job.result.mape < 5"
+             [class.acceptable]="job.result.mape >= 5">
+          <mat-icon>{{ job.result.mape < 3 ? 'star' : job.result.mape < 5 ? 'thumb_up' : 'info' }}</mat-icon>
+          <span>
+            {{ job.result.mape < 5 ? 'Excellent Model Performance' : 
+               job.result.mape < 10 ? 'Good Model Performance' : 
+               job.result.mape < 20 ? 'Good Model Performance':
+               job.result.mape < 30 ? 'Average Model Performance':
+               'Poor Model Performance' }}
+          </span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Charts Tabs -->
+    <mat-card class="card-container charts-card">
+      <mat-tab-group>
+        <!-- Forecast Chart Tab -->
+        <mat-tab label="Future Predictions">
+          <div class="chart-container">
+            <canvas #forecastChart></canvas>
+          </div>
+          <div class="chart-info">
+            <mat-icon>info</mat-icon>
+            <span>Showing {{ futurePredictions.length }} future predictions</span>
+          </div>
+        </mat-tab>
+
+        <!-- Validation Chart Tab -->
+        <mat-tab label="Validation Results">
+          <div class="chart-container">
+            <canvas #validationChart></canvas>
+          </div>
+          <div class="chart-info">
+            <mat-icon>info</mat-icon>
+            <span>Comparing model predictions vs actual historical values</span>
+          </div>
+        </mat-tab>
+
+        <!-- Data Table Tab -->
+        <mat-tab label="Predictions Data">
+          <div class="table-container">
+            <h3>Future Predictions</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Period</th>
+                  <th>Predicted Value</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let pred of futurePredictions; let i = index">
+                  <td>Period {{ i + 1 }}</td>
+                  <td>{{ pred | number:'1.2-2' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </mat-tab>
+
+        <!-- Validation Data Tab -->
+        <mat-tab label="Validation Data">
+          <div class="table-container">
+            <h3>Historical Validation</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Actual</th>
+                  <th>Predicted</th>
+                  <th>Error</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of validationData">
+                  <td>{{ item.date }}</td>
+                  <td>{{ item.actual | number:'1.2-2' }}</td>
+                  <td>{{ item.preds | number:'1.2-2' }}</td>
+                  <td [class.positive]="item.actual > item.preds" 
+                      [class.negative]="item.actual < item.preds">
+                    {{ ((item.actual - item.preds) / item.actual * 100) | number:'1.1-1' }}%
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </mat-card>
+
+    <!-- Hyperparameters Card -->
+    <mat-card *ngIf="hyperparameters" class="card-container">
+      <mat-card-header>
+        <mat-card-title>Model Hyperparameters</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="params-grid">
+          <div class="param-item" *ngFor="let key of getHyperparameterKeys()">
+            <label>{{ key }}</label>
+            <span>{{ hyperparameters[key] }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button mat-stroked-button (click)="goBack()">
+        <mat-icon>arrow_back</mat-icon>
+        Back to Monitor
+      </button>
+
+      <button mat-stroked-button (click)="downloadResults()">
+        <mat-icon>download</mat-icon>
+        Download Results
+      </button>
+
+      <button mat-raised-button color="accent" (click)="startNewJob()">
+        <mat-icon>add</mat-icon>
+        New Forecast
+      </button>
+    </div>
+  </div>
+</div>

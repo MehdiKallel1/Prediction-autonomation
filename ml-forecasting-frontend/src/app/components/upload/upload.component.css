@@ -1,0 +1,73 @@
+.upload-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.file-picker {
+  margin: 24px 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.file-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #666;
+}
+
+.column-selection {
+  margin: 24px 0;
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.preview-section {
+  margin: 24px 0;
+}
+
+.table-container {
+  overflow-x: auto;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.preview-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.preview-table th {
+  background-color: #00bcd4;
+  color: white;
+  padding: 12px;
+  text-align: left;
+  position: sticky;
+  top: 0;
+}
+
+.preview-table td {
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+}
+
+.preview-table tr:hover {
+  background-color: #f5f5f5;
+}
+
+.upload-actions {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.upload-actions button {
+  min-width: 200px;
+  height: 48px;
+  font-size: 16px;
+}

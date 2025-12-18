@@ -1,0 +1,12 @@
+{
+  "job_id": "4dbbb143-d23b-4539-b21c-20ba6c4d6dc8",
+  "file_path": "/app/storage/uploads/4dbbb143-d23b-4539-b21c-20ba6c4d6dc8/data_4dbbb143-d23b-4539-b21c-20ba6c4d6dc8.csv",
+  "model_type": "lstm",
+  "config": {
+    "target_column": "Quantité_vendue",
+    "date_column": "Date",
+    "forecast_horizon": 12,
+    "val_steps": 8,
+    "optimize_hyperparameters": false
+  }
+}

@@ -1,0 +1,88 @@
+<div class="upload-container">
+  <div class="page-header">
+    <h1><mat-icon>cloud_upload</mat-icon> Upload Dataset</h1>
+    <p>Upload your CSV file to start forecasting</p>
+  </div>
+
+  <mat-card class="card-container">
+    <mat-card-content>
+      <!-- File Picker -->
+      <div class="file-picker">
+        <input 
+          type="file" 
+          accept=".csv"
+          (change)="onFileSelected($event)"
+          #fileInput
+          style="display: none">
+        
+        <button 
+          mat-raised-button 
+          color="primary"
+          (click)="fileInput.click()">
+          <mat-icon>attach_file</mat-icon>
+          Choose CSV File
+        </button>
+        
+        <span *ngIf="fileName" class="file-name">
+          <mat-icon>description</mat-icon>
+          {{ fileName }}
+        </span>
+      </div>
+
+      <!-- Column Selection -->
+      <div *ngIf="columns.length > 0" class="column-selection">
+        <h3>Select Columns</h3>
+        
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Date Column</mat-label>
+          <mat-select [(ngModel)]="dateColumn">
+            <mat-option *ngFor="let col of columns" [value]="col">
+              {{ col }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Target Column (to forecast)</mat-label>
+          <mat-select [(ngModel)]="targetColumn">
+            <mat-option *ngFor="let col of columns" [value]="col">
+              {{ col }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Preview Table -->
+      <div *ngIf="previewData.length > 0" class="preview-section">
+        <h3>Preview (first 10 rows)</h3>
+        <div class="table-container">
+          <table class="preview-table">
+            <thead>
+              <tr>
+                <th *ngFor="let col of columns">{{ col }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of previewData">
+                <td *ngFor="let col of columns">{{ row[col] }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Upload Button -->
+      <div class="upload-actions">
+        <button 
+          mat-raised-button 
+          color="accent"
+          (click)="onUpload()"
+          [disabled]="uploading || !selectedFile || !targetColumn || !dateColumn">
+          <mat-spinner *ngIf="uploading" diameter="20"></mat-spinner>
+          <mat-icon *ngIf="!uploading">cloud_upload</mat-icon>
+          {{ uploading ? 'Uploading...' : 'Upload & Continue' }}
+        </button>
+      </div>
+    </mat-card-content>
+  </mat-card>
+</div>

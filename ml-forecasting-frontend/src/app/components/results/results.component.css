@@ -1,0 +1,260 @@
+.results-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  gap: 16px;
+}
+
+.summary-card {
+  background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.summary-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.summary-item mat-icon {
+  font-size: 36px;
+  width: 36px;
+  height: 36px;
+  color: #00bcd4;
+}
+
+.summary-item div {
+  display: flex;
+  flex-direction: column;
+}
+
+.summary-item label {
+  font-size: 11px;
+  color: #666;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.summary-item span {
+  font-size: 24px;
+  font-weight: 700;
+  color: #00bcd4;
+  margin-top: 4px;
+}
+
+.accuracy-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 16px;
+  margin-top: 16px;
+}
+
+.accuracy-badge mat-icon {
+  font-size: 28px;
+  width: 28px;
+  height: 28px;
+}
+
+.accuracy-badge.excellent {
+  background: #fff9c4;
+  color: #f57f17;
+  border-left: 4px solid #fbc02d;
+}
+
+.accuracy-badge.excellent mat-icon {
+  color: #fbc02d;
+}
+
+.accuracy-badge.good {
+  background: #e1f5fe;
+  color: #0277bd;
+  border-left: 4px solid #03a9f4;
+}
+
+.accuracy-badge.good mat-icon {
+  color: #03a9f4;
+}
+
+.accuracy-badge.acceptable {
+  background: #f3e5f5;
+  color: #6a1b9a;
+  border-left: 4px solid #9c27b0;
+}
+
+.accuracy-badge.acceptable mat-icon {
+  color: #9c27b0;
+}
+
+.charts-card {
+  margin-top: 24px;
+}
+
+.chart-container {
+  height: 400px;
+  padding: 24px;
+  position: relative;
+}
+
+.chart-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background: #f5f5f5;
+  border-radius: 4px;
+  margin: 0 24px 24px;
+  color: #666;
+  font-size: 14px;
+}
+
+.chart-info mat-icon {
+  color: #00bcd4;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+.table-container {
+  padding: 24px;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.table-container h3 {
+  margin: 0 0 16px 0;
+  color: #333;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+.data-table thead {
+  background: #00bcd4;
+  color: white;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.data-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.data-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e0e0e0;
+  font-size: 14px;
+}
+
+.data-table tbody tr:hover {
+  background: #f5f5f5;
+}
+
+.data-table td.positive {
+  color: #4caf50;
+  font-weight: 600;
+}
+
+.data-table td.negative {
+  color: #f44336;
+  font-weight: 600;
+}
+
+.params-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.param-item {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  background: #f9f9f9;
+  border-radius: 8px;
+  border-left: 4px solid #00bcd4;
+}
+
+.param-item label {
+  font-size: 12px;
+  color: #666;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.param-item span {
+  font-size: 18px;
+  font-weight: 700;
+  color: #333;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.action-buttons button {
+  min-width: 160px;
+  height: 48px;
+  font-size: 16px;
+}
+
+mat-card-header {
+  margin-bottom: 16px;
+}
+
+mat-card-title {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  color: #333;
+}
+
+/* Tab styling */
+::ng-deep .mat-mdc-tab-labels {
+  background: #f5f5f5;
+}
+
+::ng-deep .mat-mdc-tab {
+  min-width: 120px !important;
+}
+
+::ng-deep .mat-mdc-tab-body-content {
+  padding-top: 24px;
+}

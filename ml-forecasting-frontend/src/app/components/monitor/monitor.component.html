@@ -1,0 +1,165 @@
+<div class="monitor-container">
+  <div class="page-header">
+    <h1><mat-icon>monitor_heart</mat-icon> Training Progress</h1>
+    <p>Monitor your model training in real-time</p>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-spinner></mat-spinner>
+    <p>Loading job status...</p>
+  </div>
+
+  <!-- Job Status Card -->
+  <mat-card *ngIf="!loading && job" class="card-container status-card">
+    <mat-card-header>
+      <mat-card-title>
+        <div class="status-header">
+          <span>Job #{{ job.jobId }}</span>
+          <mat-chip [class]="getStatusClass()">
+            <mat-icon>{{ getStatusIcon() }}</mat-icon>
+            {{ job.status }}
+          </mat-chip>
+        </div>
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <!-- Progress Bar -->
+      <div class="progress-section">
+        <div class="progress-info">
+          <span class="progress-label">{{ job.statusMessage || 'Processing...' }}</span>
+          <span class="progress-value">{{ job.progress || 0 }}%</span>
+        </div>
+        <mat-progress-bar 
+          mode="determinate" 
+          [value]="job.progress || 0"
+          [color]="job.status === 'COMPLETED' ? 'accent' : 'primary'">
+        </mat-progress-bar>
+      </div>
+
+      <!-- Job Details Grid -->
+      <div class="details-grid">
+        <div class="detail-item" *ngIf="job.modelType">
+          <mat-icon>smart_toy</mat-icon>
+          <div>
+            <label>Model Type</label>
+            <span>{{ job.modelType.toUpperCase() }}</span>
+          </div>
+        </div>
+
+        <div class="detail-item" *ngIf="job.createdAt">
+          <mat-icon>schedule</mat-icon>
+          <div>
+            <label>Created At</label>
+            <span>{{ job.createdAt | date:'MMM d, y, h:mm a' }}</span>
+          </div>
+        </div>
+
+        <div class="detail-item" *ngIf="job.startedAt">
+          <mat-icon>play_arrow</mat-icon>
+          <div>
+            <label>Started At</label>
+            <span>{{ job.startedAt | date:'MMM d, y, h:mm a' }}</span>
+          </div>
+        </div>
+
+        <div class="detail-item" *ngIf="job.completedAt">
+          <mat-icon>check_circle</mat-icon>
+          <div>
+            <label>Completed At</label>
+            <span>{{ job.completedAt | date:'MMM d, y, h:mm a' }}</span>
+          </div>
+        </div>
+
+        <div class="detail-item" *ngIf="job.executionTimeSeconds">
+          <mat-icon>timer</mat-icon>
+          <div>
+            <label>Execution Time</label>
+            <span>{{ formatDuration(job.executionTimeSeconds) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="job.status === 'FAILED' && job.errorMessage" class="error-message">
+        <mat-icon>error</mat-icon>
+        <span>{{ job.errorMessage }}</span>
+      </div>
+
+      <!-- Running Animation -->
+      <div *ngIf="job.status === 'RUNNING'" class="running-indicator">
+        <mat-spinner diameter="24"></mat-spinner>
+        <span>Training in progress...</span>
+      </div>
+
+      <!-- Success Message -->
+      <div *ngIf="job.status === 'COMPLETED'" class="success-message">
+        <mat-icon>celebration</mat-icon>
+        <span>Training completed successfully!</span>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+<!-- Quick Results Preview (if completed) -->
+  <ng-container *ngIf="!loading && job && job.status === 'COMPLETED' && job.result">
+    <mat-card class="card-container results-preview">
+      <mat-card-header>
+        <mat-card-title>Quick Results</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <mat-icon>analytics</mat-icon>
+            <div>
+              <label>RMSE</label>
+              <span class="metric-value">{{ job.result.rmse | number:'1.2-2' }}</span>
+            </div>
+          </div>
+
+          <div class="metric-card">
+            <mat-icon>percent</mat-icon>
+            <div>
+              <label>MAPE</label>
+              <span class="metric-value">{{ job.result.mape | number:'1.2-2' }}%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="accuracy-indicator" 
+             [class.excellent]="job.result.mape < 3" 
+             [class.good]="job.result.mape >= 3 && job.result.mape < 5">
+          <mat-icon>{{ job.result.mape < 3 ? 'star' : job.result.mape < 5 ? 'thumb_up' : 'info' }}</mat-icon>
+          <span>
+            {{ job.result.mape < 3 ? 'Excellent accuracy!' : job.result.mape < 5 ? 'Good accuracy!' : 'Acceptable accuracy' }}
+          </span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </ng-container>
+
+  <!-- Action Buttons -->
+  <div *ngIf="!loading && job" class="action-buttons">
+    <button mat-stroked-button (click)="startNewJob()">
+      <mat-icon>add</mat-icon>
+      New Job
+    </button>
+
+    <button 
+      *ngIf="job.status === 'FAILED'" 
+      mat-raised-button 
+      color="primary"
+      (click)="retryJob()">
+      <mat-icon>refresh</mat-icon>
+      Retry
+    </button>
+
+    <button 
+      *ngIf="job.status === 'COMPLETED'" 
+      mat-raised-button 
+      color="accent"
+      (click)="viewResults()">
+      <mat-icon>visibility</mat-icon>
+      View Full Results
+    </button>
+  </div>
+</div>
